@@ -19,23 +19,42 @@ so the wrong-audience joke is named in the first two words, and
 "NOBODY READ THIS" is shorter and more Mom than "PLEASE DO NOT".
 At 108 characters it fits with headroom, and nothing left is padding:
 even "ITS" without its apostrophe is doing character work.
+
+Second critique (108-char version): it ends one beat early. Mom
+realising mid-text that the whole family can see it — and not
+knowing how to undo that — is the most first-text moment of all,
+and the headroom can afford it. Adding "HOW DELETE." before the
+sign-off gives the line an escalation (announce, overshare, forbid,
+panic) while the calm letter-style "Love, Mom" right after the
+panic stays as the button. To pay for it, "PRIVATE FOR JASON ONLY"
+compresses to "PRIVATE, JASON ONLY" and the greeting loses its
+comma; broken grammar is in character here, not a typo to fix.
 """
 
 import os
 
 LINE = (
-    "HI FAMILY, ITS MOM. PRIVATE FOR JASON ONLY: your butt-rash "
-    "cream is in my purse. NOBODY READ THIS. Love, Mom"
+    "HI FAMILY ITS MOM. PRIVATE, JASON ONLY: your butt-rash cream "
+    "is in my purse. NOBODY READ THIS. HOW DELETE. Love, Mom"
 )
 
-assert 1 <= len(LINE) <= 120, f"line is {len(LINE)} chars, limit is 120"
-assert LINE.strip() == LINE and "\n" not in LINE
+MAX_CHARS = 120
 
 
-def main():
+def validate(line: str) -> str:
+    """Enforce the bounty rules: one line, at most 120 characters."""
+    if not 1 <= len(line) <= MAX_CHARS:
+        raise ValueError(f"line is {len(line)} chars, limit is {MAX_CHARS}")
+    if line.strip() != line or "\n" in line or "\r" in line:
+        raise ValueError("line must be a single line with no padding")
+    return line
+
+
+def main() -> None:
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
+    # newline="" keeps the bytes identical on every platform/run.
+    with open("/output/entry.txt", "w", encoding="utf-8", newline="") as f:
+        f.write(validate(LINE) + "\n")
 
 
 if __name__ == "__main__":
